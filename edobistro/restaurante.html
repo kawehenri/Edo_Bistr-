@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurante — Edo Bistrô</title>
+  <meta name="description" content="Detalhes, cardápio, avaliações e reservas do restaurante.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 16px;
+    }
+    .breadcrumb a { color: rgba(255,255,255,0.5); transition: color 0.3s; }
+    .breadcrumb a:hover { color: var(--gold); }
+    .breadcrumb i { font-size: 0.6rem; }
+
+    /* Rating summary bar */
+    .rating-summary {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px;
+      background: var(--light-bg);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-gray);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .rating-big {
+      text-align: center;
+      padding-right: 20px;
+      border-right: 1px solid var(--border-gray);
+      min-width: 90px;
+    }
+    .rating-big-number {
+      font-family: var(--font-serif);
+      font-size: 2.8rem;
+      color: var(--black);
+      line-height: 1;
+      font-weight: 700;
+    }
+    .rating-big-count { font-size: 0.78rem; color: var(--mid-gray); margin-top: 4px; }
+
+    /* Info highlight tags */
+    .info-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .info-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.7);
+    }
+    .info-tag i { color: var(--gold); font-size: 0.75rem; }
+
+    /* Reservation confirmed details */
+    .reservation-detail {
+      background: var(--light-bg);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+    }
+    .reservation-detail div { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border-gray); }
+    .reservation-detail div:last-child { border-bottom: none; }
+    .reservation-detail span:first-child { color: var(--mid-gray); }
+    .reservation-detail span:last-child { font-weight: 600; color: var(--black); }
+
+    /* Back button floating */
+    .back-fab {
+      position: fixed;
+      bottom: 30px; left: 24px;
+      z-index: 500;
+      width: 48px; height: 48px;
+      background: var(--dark-gray);
+      color: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: var(--transition);
+      font-size: 0.9rem;
+    }
+    .back-fab:hover { background: var(--red); transform: translateY(-2px); }
+
+    @media (max-width: 768px) {
+      .rating-summary { flex-direction: column; gap: 12px; }
+      .rating-big { border-right: none; padding-right: 0; border-bottom: 1px solid var(--border-gray); padding-bottom: 12px; width: 100%; }
+    }
+  </style>
+</head>
+<body data-page="restaurante">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-logo">
+        <span class="logo-main">Edo <span>Bistrô</span></span>
+        <span class="logo-sub">江戸ビストロ</span>
+      </a>
+      <div class="navbar-nav" id="navLinks">
+        <a href="index.html">Início</a>
+        <a href="restaurantes.html">Restaurantes</a>
+      </div>
+      <div class="navbar-actions" id="navActions">
+        <!-- Preenchido via JS -->
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" id="mobileClose">&times;</button>
+    <a href="index.html">Início</a>
+    <a href="restaurantes.html">Restaurantes</a>
+    <button onclick="Auth.logout()"
+      style="background:none;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);padding:10px 24px;border-radius:100px;font-size:1rem;cursor:pointer">
+      Sair
+    </button>
+  </div>
+
+  <!-- GALLERY -->
+  <div class="detail-hero">
+    <div class="detail-gallery">
+      <div class="gallery-slides" id="gallerySlides"></div>
+      <button class="gallery-prev" id="galleryPrev" aria-label="Foto anterior">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button class="gallery-next" id="galleryNext" aria-label="Próxima foto">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+      <div class="gallery-dots" id="galleryDots"></div>
+    </div>
+
+    <!-- INFO BAR -->
+    <div class="detail-info-bar">
+      <div class="container detail-info-inner">
+        <div class="detail-name-block">
+          <div class="breadcrumb">
+            <a href="restaurantes.html"><i class="fas fa-arrow-left"></i> Restaurantes</a>
+            <i class="fas fa-chevron-right"></i>
+            <span id="restaurantName">Carregando...</span>
+          </div>
+          <h1 class="detail-name" id="restaurantName" style="display:none"></h1>
+          <div class="detail-badges">
+            <span class="badge badge-red" id="restaurantCuisine"></span>
+            <span class="badge badge-gold">
+              <i class="fas fa-star" style="font-size:0.7rem"></i>
+              <span id="restaurantRatingVal"></span>
+              &nbsp;·&nbsp; <span id="restaurantRatingCount"></span>
+            </span>
+          </div>
+          <div class="info-tags" style="margin-top:12px">
+            <span class="info-tag"><i class="fas fa-map-marker-alt"></i> <span id="restaurantDistance"></span></span>
+            <span class="info-tag"><i class="fas fa-clock"></i> Aberto agora</span>
+            <span class="info-tag"><i class="fas fa-wifi"></i> Aceita reservas online</span>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <a href="#reserva" class="btn btn-primary">
+            <i class="fas fa-calendar-plus"></i> Reservar mesa
+          </a>
+          <a href="#cardapio" class="btn btn-outline" style="color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.3)">
+            <i class="fas fa-book-open"></i> Ver cardápio
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="detail-main">
+    <div class="container">
+      <div class="detail-grid">
+
+        <!-- COLUNA PRINCIPAL -->
+        <div>
+
+          <!-- Sobre -->
+          <section class="detail-section">
+            <h2 class="detail-section-title">
+              <i class="fas fa-info-circle"></i> Sobre o Restaurante
+            </h2>
+            <p class="detail-desc" id="restaurantDescription"></p>
+          </section>
+
+          <!-- Informações -->
+          <section class="detail-section">
+            <h2 class="detail-section-title">
+              <i class="fas fa-map-marked-alt"></i> Informações
+            </h2>
+            <div class="detail-meta-grid">
+              <div class="detail-meta-item">
+                <div class="detail-meta-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <dl>
+                  <dt>Endereço</dt>
+                  <dd id="restaurantAddress"></dd>
+                </dl>
+              </div>
+              <div class="detail-meta-item">
+                <div class="detail-meta-icon"><i class="fas fa-phone"></i></div>
+                <dl>
+                  <dt>Telefone</dt>
+                  <dd id="restaurantPhone"></dd>
+                </dl>
+              </div>
+              <div class="detail-meta-item">
+                <div class="detail-meta-icon"><i class="fas fa-clock"></i></div>
+                <dl>
+                  <dt>Funcionamento</dt>
+                  <dd id="restaurantHours"></dd>
+                </dl>
+              </div>
+              <div class="detail-meta-item">
+                <div class="detail-meta-icon"><i class="fas fa-route"></i></div>
+                <dl>
+                  <dt>Distância</dt>
+                  <dd id="restaurantDistance"></dd>
+                </dl>
+              </div>
+            </div>
+          </section>
+
+          <!-- Cardápio -->
+          <section class="detail-section" id="cardapio">
+            <h2 class="detail-section-title">
+              <i class="fas fa-book-open"></i> Cardápio
+            </h2>
+            <div id="menuContainer"></div>
+          </section>
+
+          <!-- Redes Sociais -->
+          <section class="detail-section">
+            <h2 class="detail-section-title">
+              <i class="fas fa-share-alt"></i> Redes Sociais
+            </h2>
+            <div class="social-links">
+              <a class="social-link instagram" id="instagramLink" href="#" target="_blank" rel="noopener">
+                <i class="fab fa-instagram"></i>
+                <span>@instagram</span>
+              </a>
+              <a class="social-link tiktok" id="tiktokLink" href="#" target="_blank" rel="noopener">
+                <i class="fab fa-tiktok"></i>
+                <span>@tiktok</span>
+              </a>
+              <a class="social-link whatsapp" id="whatsappLink" href="#" target="_blank" rel="noopener">
+                <i class="fab fa-whatsapp"></i>
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </section>
+
+          <!-- Avaliações -->
+          <section class="detail-section" id="avaliacoes">
+            <h2 class="detail-section-title">
+              <i class="fas fa-star"></i> Avaliações
+            </h2>
+
+            <!-- Resumo da nota -->
+            <div class="rating-summary">
+              <div class="rating-big">
+                <div class="rating-big-number" id="restaurantRatingVal"></div>
+                <div id="restaurantRatingStars"></div>
+                <div class="rating-big-count" id="restaurantRatingCount"></div>
+              </div>
+              <div style="flex:1">
+                <p style="font-size:0.9rem;color:var(--mid-gray);line-height:1.7">
+                  Avaliações verificadas de clientes que visitaram o restaurante.<br>
+                  <strong style="color:var(--black)">Compartilhe sua experiência!</strong>
+                </p>
+              </div>
+            </div>
+
+            <!-- Lista de comentários -->
+            <div id="reviewsContainer"></div>
+
+            <!-- Formulário de nova avaliação -->
+            <div class="rating-form" id="reviewFormWrap">
+              <h4><i class="fas fa-edit" style="color:var(--red);margin-right:8px"></i>Deixe sua avaliação</h4>
+              <form id="reviewForm">
+                <div style="margin-bottom:12px">
+                  <label style="font-size:0.8rem;color:var(--mid-gray);display:block;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;font-weight:600">Sua nota</label>
+                  <div class="star-rating">
+                    <input type="radio" id="star5" name="rating" value="5">
+                    <label for="star5" title="Excelente"><i class="fas fa-star"></i></label>
+                    <input type="radio" id="star4" name="rating" value="4">
+                    <label for="star4" title="Muito bom"><i class="fas fa-star"></i></label>
+                    <input type="radio" id="star3" name="rating" value="3">
+                    <label for="star3" title="Bom"><i class="fas fa-star"></i></label>
+                    <input type="radio" id="star2" name="rating" value="2">
+                    <label for="star2" title="Regular"><i class="fas fa-star"></i></label>
+                    <input type="radio" id="star1" name="rating" value="1">
+                    <label for="star1" title="Ruim"><i class="fas fa-star"></i></label>
+                  </div>
+                </div>
+                <textarea
+                  id="reviewComment"
+                  class="review-textarea"
+                  placeholder="Conte como foi sua experiência no restaurante (mínimo 10 caracteres)..."
+                  rows="4"></textarea>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-paper-plane"></i> Publicar avaliação
+                </button>
+              </form>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- SIDEBAR: RESERVA -->
+        <div>
+          <div class="sidebar-card" id="reserva">
+            <div class="sidebar-card-header">
+              <h3><i class="fas fa-calendar-plus" style="color:var(--gold);margin-right:8px"></i>Fazer Reserva</h3>
+              <p id="restaurantNameReserve">Carregando...</p>
+            </div>
+            <div class="sidebar-card-body">
+
+              <!-- Formulário de Reserva -->
+              <form id="reservationForm">
+                <div class="form-group">
+                  <label class="form-label">
+                    <i class="fas fa-user" style="color:var(--red);margin-right:4px"></i> Nome
+                  </label>
+                  <input type="text" id="resName" class="form-input" placeholder="Seu nome" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">
+                    <i class="fas fa-calendar" style="color:var(--red);margin-right:4px"></i> Data
+                  </label>
+                  <input type="date" id="resDate" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">
+                    <i class="fas fa-clock" style="color:var(--red);margin-right:4px"></i> Horário
+                  </label>
+                  <select id="resTime" class="form-input" required>
+                    <option value="">Selecione o horário</option>
+                    <option value="12:00">12:00</option>
+                    <option value="12:30">12:30</option>
+                    <option value="13:00">13:00</option>
+                    <option value="13:30">13:30</option>
+                    <option value="14:00">14:00</option>
+                    <option value="18:00">18:00</option>
+                    <option value="18:30">18:30</option>
+                    <option value="19:00">19:00</option>
+                    <option value="19:30">19:30</option>
+                    <option value="20:00">20:00</option>
+                    <option value="20:30">20:30</option>
+                    <option value="21:00">21:00</option>
+                    <option value="21:30">21:30</option>
+                    <option value="22:00">22:00</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">
+                    <i class="fas fa-users" style="color:var(--red);margin-right:4px"></i> Número de pessoas
+                  </label>
+                  <select id="resPeople" class="form-input" required>
+                    <option value="">Selecione</option>
+                    <option value="1">1 pessoa</option>
+                    <option value="2">2 pessoas</option>
+                    <option value="3">3 pessoas</option>
+                    <option value="4">4 pessoas</option>
+                    <option value="5">5 pessoas</option>
+                    <option value="6">6 pessoas</option>
+                    <option value="7+">7 ou mais pessoas</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                  <i class="fas fa-check"></i> Confirmar reserva
+                </button>
+                <p style="text-align:center;font-size:0.75rem;color:var(--mid-gray);margin-top:12px">
+                  <i class="fas fa-lock" style="margin-right:4px"></i>
+                  Reserva gratuita, sem cartão de crédito
+                </p>
+              </form>
+
+              <!-- Confirmação -->
+              <div class="reservation-success" id="reservationSuccess">
+                <i class="fas fa-check-circle" style="color:#22c55e;font-size:3rem"></i>
+                <h4 style="font-family:var(--font-serif);color:var(--black);margin:12px 0 8px">Reserva Confirmada!</h4>
+                <p style="font-size:0.85rem;color:var(--mid-gray);margin-bottom:16px">
+                  Sua mesa foi reservada com sucesso. Você receberá uma confirmação.
+                </p>
+                <div class="reservation-detail" id="reservationDetail"></div>
+                <button
+                  onclick="window.location.reload()"
+                  class="btn btn-outline btn-sm"
+                  style="margin-top:16px;width:100%;justify-content:center">
+                  <i class="fas fa-plus"></i> Nova reserva
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Card de contato rápido -->
+          <div class="sidebar-card" style="margin-top:20px;background:var(--dark-gray)">
+            <div class="sidebar-card-body" style="padding:20px">
+              <h3 style="font-family:var(--font-serif);color:var(--white);font-size:0.95rem;margin-bottom:12px">
+                <i class="fas fa-phone" style="color:var(--gold);margin-right:8px"></i>Contato direto
+              </h3>
+              <p id="contactPhone" style="color:rgba(255,255,255,0.7);font-size:0.9rem;margin-bottom:12px"></p>
+              <p style="font-size:0.78rem;color:rgba(255,255,255,0.4)">
+                <i class="fas fa-clock" style="margin-right:4px"></i>
+                <span id="contactHours"></span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.08)">
+        <div>
+          <div style="font-family:var(--font-serif);font-size:1.4rem;color:white;margin-bottom:6px">
+            Edo <span style="color:var(--gold)">Bistrô</span>
+          </div>
+          <p style="font-size:0.85rem;color:rgba(255,255,255,0.4)">Conectando você à melhor culinária oriental</p>
+        </div>
+        <a href="restaurantes.html" class="btn btn-outline btn-sm" style="color:rgba(255,255,255,0.6);border-color:rgba(255,255,255,0.2)">
+          <i class="fas fa-arrow-left"></i> Voltar aos restaurantes
+        </a>
+      </div>
+      <div style="padding-top:24px;font-size:0.8rem;color:rgba(255,255,255,0.3);text-align:center">
+        © 2026 Edo Bistrô. Todos os direitos reservados.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botão flutuante voltar -->
+  <a href="restaurantes.html" class="back-fab" title="Voltar para restaurantes">
+    <i class="fas fa-arrow-left"></i>
+  </a>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edo Bistrô — Culinária Oriental</title>
+  <meta name="description" content="Encontre os melhores restaurantes orientais da sua cidade. Sushi, Ramen, K-BBQ e muito mais.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* Estilos específicos da index */
+    .hero-container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Wave divisor */
+    .wave-divider {
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      line-height: 0;
+    }
+    .wave-divider svg { display: block; width: 100%; }
+
+    /* Cuisines showcase */
+    .cuisines-section { padding: 100px 0; background: var(--cream); }
+    .cuisines-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 48px;
+    }
+    .cuisine-card {
+      position: relative;
+      height: 240px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .cuisine-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+    .cuisine-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .cuisine-card:hover img { transform: scale(1.08); }
+    .cuisine-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(17,17,17,0.85) 0%, transparent 60%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+    }
+    .cuisine-card-name {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--white);
+      font-weight: 600;
+    }
+    .cuisine-card-count { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+    /* Testimonials */
+    .testimonials { padding: 100px 0; background: var(--white); }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+      margin-top: 48px;
+    }
+    .testimonial-card {
+      padding: 32px;
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-gray);
+      position: relative;
+    }
+    .testimonial-card::before {
+      content: '"';
+      position: absolute;
+      top: 16px; right: 20px;
+      font-family: var(--font-serif);
+      font-size: 5rem;
+      color: var(--red);
+      opacity: 0.1;
+      line-height: 1;
+    }
+    .testimonial-text {
+      font-size: 0.95rem;
+      color: var(--mid-gray);
+      line-height: 1.8;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .testimonial-user { display: flex; align-items: center; gap: 12px; }
+    .testimonial-avatar {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--red), var(--dark-red));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+    .testimonial-name { font-weight: 600; font-size: 0.9rem; }
+    .testimonial-subtitle { font-size: 0.78rem; color: var(--mid-gray); }
+
+    /* About section */
+    .about-section { padding: 100px 0; background: var(--cream); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .about-image-wrap { position: relative; }
+    .about-image {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+    }
+    .about-image-badge {
+      position: absolute;
+      bottom: -20px; right: -20px;
+      background: linear-gradient(135deg, var(--red), var(--dark-red));
+      color: var(--white);
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      box-shadow: var(--shadow-red);
+    }
+    .about-image-badge strong { display: block; font-family: var(--font-serif); font-size: 2rem; }
+    .about-image-badge span { font-size: 0.78rem; opacity: 0.85; }
+    .about-content .section-title { margin-bottom: 20px; }
+    .about-content p { color: var(--mid-gray); line-height: 1.8; margin-bottom: 16px; font-size: 0.95rem; }
+    .about-list { margin: 20px 0; display: flex; flex-direction: column; gap: 12px; }
+    .about-list-item { display: flex; align-items: flex-start; gap: 12px; }
+    .about-list-item i { color: var(--gold); margin-top: 3px; flex-shrink: 0; }
+    .about-list-item span { font-size: 0.9rem; color: var(--mid-gray); }
+
+    @media (max-width: 900px) {
+      .about-grid { grid-template-columns: 1fr; gap: 60px; }
+      .about-image-badge { bottom: -16px; right: 16px; }
+    }
+    @media (max-width: 768px) {
+      .cuisines-grid { grid-template-columns: 1fr 1fr; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-page="index">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-logo">
+        <span class="logo-main">Edo <span>Bistrô</span></span>
+        <span class="logo-sub">江戸ビストロ</span>
+      </a>
+      <div class="navbar-nav" id="navLinks">
+        <a href="index.html">Início</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#sobre">Sobre</a>
+      </div>
+      <div class="navbar-actions" id="navActions">
+        <a href="login.html" class="btn btn-secondary btn-sm">Entrar</a>
+        <a href="login.html?tab=register" class="btn btn-primary btn-sm">Cadastrar</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" id="mobileClose">&times;</button>
+    <a href="index.html">Início</a>
+    <a href="#recursos" onclick="document.getElementById('mobileMenu').classList.remove('active')">Recursos</a>
+    <a href="#sobre" onclick="document.getElementById('mobileMenu').classList.remove('active')">Sobre</a>
+    <a href="login.html" class="btn btn-primary btn-sm" style="margin-top:12px">Entrar</a>
+    <a href="login.html?tab=register" class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,0.3)">Cadastrar</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-pattern"></div>
+    <div class="hero-container">
+      <div class="hero-content">
+        <span class="hero-kana">江戸ビストロ · Oriental Experience</span>
+        <h1 class="hero-title">
+          Descubra o melhor da
+          <span class="accent">Culinária Oriental</span>
+          <span class="jp">DESCUBRA · 発見 · 発見</span>
+        </h1>
+        <div class="hero-divider">
+          <span></span>
+          <i class="fas fa-circle" style="font-size:5px"></i>
+          <span></span>
+        </div>
+        <p class="hero-desc">
+          Encontre restaurantes japoneses, chineses, coreanos e muito mais perto de você.
+          Cardápios completos, avaliações reais e reservas fáceis — tudo em um só lugar.
+        </p>
+        <div class="hero-actions">
+          <a href="login.html?tab=register" class="btn btn-primary btn-lg cta-login-redirect">
+            <i class="fas fa-utensils"></i> Começar agora
+          </a>
+          <a href="login.html" class="btn btn-secondary btn-lg">
+            <i class="fas fa-sign-in-alt"></i> Já tenho conta
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll">Scroll</div>
+    <div class="wave-divider">
+      <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80Z" fill="#FFFFFF"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="recursos">
+    <div class="container">
+      <div class="text-center">
+        <span class="badge badge-red" style="margin-bottom:12px">Por que usar o Edo Bistrô?</span>
+        <h2 class="section-title">Tudo que você precisa para decidir onde comer</h2>
+        <p class="section-subtitle">Uma plataforma criada por apaixonados pela cultura oriental, para quem ama boa comida.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-search"></i></div>
+          <h3>Busca Inteligente</h3>
+          <p>Encontre restaurantes por tipo de culinária, distância ou nome. Filtros rápidos para sua escolha.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-utensils"></i></div>
+          <h3>Cardápio Completo</h3>
+          <p>Veja o menu completo antes de ir ao restaurante. Preços, categorias e descrições detalhadas.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-star"></i></div>
+          <h3>Avaliações Reais</h3>
+          <p>Leia opiniões de outros clientes e deixe sua própria avaliação após visitar um restaurante.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
+          <h3>Reserva Fácil</h3>
+          <p>Reserve uma mesa diretamente pela plataforma, com confirmação imediata e sem complicações.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-images"></i></div>
+          <h3>Galeria de Fotos</h3>
+          <p>Veja fotos reais dos pratos e do ambiente antes de visitar. Nada de surpresas desagradáveis.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-map-marker-alt"></i></div>
+          <h3>Localização & Distância</h3>
+          <p>Saiba exatamente onde fica cada restaurante e qual a distância até você, em tempo real.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUISINES -->
+  <section class="cuisines-section">
+    <div class="container">
+      <div class="text-center">
+        <span class="badge badge-gold" style="margin-bottom:12px">Explore Sabores</span>
+        <h2 class="section-title">Culinárias que você vai encontrar</h2>
+        <p class="section-subtitle">Do sushi mais delicado ao churrasco coreano mais intenso — diversidade em cada prato.</p>
+      </div>
+      <div class="cuisines-grid">
+        <div class="cuisine-card" onclick="window.location.href='login.html?tab=register'">
+          <img src="https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=600&q=80" alt="Japonesa" loading="lazy">
+          <div class="cuisine-card-overlay">
+            <div class="cuisine-card-name">Japonesa</div>
+            <div class="cuisine-card-count">2 restaurantes</div>
+          </div>
+        </div>
+        <div class="cuisine-card" onclick="window.location.href='login.html?tab=register'">
+          <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=600&q=80" alt="Chinesa" loading="lazy">
+          <div class="cuisine-card-overlay">
+            <div class="cuisine-card-name">Chinesa</div>
+            <div class="cuisine-card-count">1 restaurante</div>
+          </div>
+        </div>
+        <div class="cuisine-card" onclick="window.location.href='login.html?tab=register'">
+          <img src="https://images.unsplash.com/photo-1498654896293-37aacf113fd9?w=600&q=80" alt="Coreana" loading="lazy">
+          <div class="cuisine-card-overlay">
+            <div class="cuisine-card-name">Coreana</div>
+            <div class="cuisine-card-count">1 restaurante</div>
+          </div>
+        </div>
+        <div class="cuisine-card" onclick="window.location.href='login.html?tab=register'">
+          <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=600&q=80" alt="Fusion" loading="lazy">
+          <div class="cuisine-card-overlay">
+            <div class="cuisine-card-name">Fusion Oriental</div>
+            <div class="cuisine-card-count">em breve</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-number"><span data-count="4" data-suffix="+">0+</span></div>
+          <div class="stat-label">Restaurantes cadastrados</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number"><span data-count="500" data-suffix="+">0+</span></div>
+          <div class="stat-label">Avaliações publicadas</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number"><span data-count="1200" data-suffix="+">0+</span></div>
+          <div class="stat-label">Usuários ativos</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number"><span data-count="98" data-suffix="%">0%</span></div>
+          <div class="stat-label">Satisfação dos usuários</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials">
+    <div class="container">
+      <div class="text-center">
+        <span class="badge badge-red" style="margin-bottom:12px">Depoimentos</span>
+        <h2 class="section-title">O que nossos usuários dizem</h2>
+        <p class="section-subtitle">Histórias reais de quem já descobriu novos sabores com o Edo Bistrô.</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <p class="testimonial-text">
+            "Finalmente uma plataforma que entende os apaixonados por culinária oriental! Encontrei um sushi incrível que não conhecia e que fica a 5 minutos de casa."
+          </p>
+          <div class="testimonial-user">
+            <div class="testimonial-avatar">LM</div>
+            <div>
+              <div class="testimonial-name">Letícia Mori</div>
+              <div class="testimonial-subtitle">São Paulo, SP</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p class="testimonial-text">
+            "O Edo Bistrô transformou minha experiência gastronômica. Ver o cardápio antes de ir é essencial — não tem mais aquela surpresa de preços ou pratos!"
+          </p>
+          <div class="testimonial-user">
+            <div class="testimonial-avatar">TK</div>
+            <div>
+              <div class="testimonial-name">Takeshi Kobayashi</div>
+              <div class="testimonial-subtitle">Rio de Janeiro, RJ</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p class="testimonial-text">
+            "Sou fã de K-BBQ e o Edo Bistrô me ajudou a descobrir o Seoul Taste. As avaliações são honestas e o sistema de reserva é super prático!"
+          </p>
+          <div class="testimonial-user">
+            <div class="testimonial-avatar">BN</div>
+            <div>
+              <div class="testimonial-name">Bruna Nakamura</div>
+              <div class="testimonial-subtitle">Curitiba, PR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about-section" id="sobre">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-image-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=900&q=85"
+            alt="Culinária Oriental"
+            class="about-image"
+            loading="lazy">
+          <div class="about-image-badge">
+            <strong>4★</strong>
+            <span>Restaurantes</span>
+          </div>
+        </div>
+        <div class="about-content">
+          <span class="badge badge-red" style="margin-bottom:16px">Nossa História</span>
+          <h2 class="section-title">Nascemos da paixão pela culinária oriental</h2>
+          <p>
+            O Edo Bistrô nasceu da frustração de um apaixonado pela cultura oriental que tinha dificuldade de encontrar bons restaurantes na cidade. Muitas vezes faltavam informações essenciais como cardápio, fotos ou avaliações confiáveis.
+          </p>
+          <p>
+            "Edo" (江戸) é o antigo nome de Tóquio, cidade que simboliza a perfeição da cultura oriental. Criamos esta plataforma para conectar jovens apaixonados pela cultura e gastronomia oriental aos melhores restaurantes da cidade.
+          </p>
+          <ul class="about-list">
+            <li class="about-list-item">
+              <i class="fas fa-check-circle"></i>
+              <span>Informações completas: cardápio, fotos, localização e horários</span>
+            </li>
+            <li class="about-list-item">
+              <i class="fas fa-check-circle"></i>
+              <span>Avaliações verificadas de clientes reais</span>
+            </li>
+            <li class="about-list-item">
+              <i class="fas fa-check-circle"></i>
+              <span>Sistema de reserva integrado e sem burocracia</span>
+            </li>
+            <li class="about-list-item">
+              <i class="fas fa-check-circle"></i>
+              <span>Curadoria especializada em culinária oriental</span>
+            </li>
+          </ul>
+          <a href="login.html?tab=register" class="btn btn-primary btn-lg" style="margin-top:8px">
+            <i class="fas fa-arrow-right"></i> Criar conta gratuita
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-box">
+        <span class="badge badge-gold" style="margin-bottom:20px">Acesso Gratuito</span>
+        <h2>Pronto para descobrir novos sabores?</h2>
+        <p>Crie sua conta gratuita e tenha acesso a todos os restaurantes orientais cadastrados na plataforma.</p>
+        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+          <a href="login.html?tab=register" class="btn btn-gold btn-lg">
+            <i class="fas fa-utensils"></i> Criar conta gratuita
+          </a>
+          <a href="login.html" class="btn btn-secondary btn-lg">
+            <i class="fas fa-sign-in-alt"></i> Já tenho conta
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">Edo <span>Bistrô</span></div>
+          <p class="footer-desc">
+            Conectando apaixonados pela cultura oriental aos melhores restaurantes da cidade. Descubra, avalie e reserve.
+          </p>
+          <div style="display:flex;gap:12px;margin-top:24px">
+            <a href="#" style="color:rgba(255,255,255,0.4);font-size:1.2rem;transition:color 0.3s" onmouseover="this.style.color='#E1306C'" onmouseout="this.style.color='rgba(255,255,255,0.4)'"><i class="fab fa-instagram"></i></a>
+            <a href="#" style="color:rgba(255,255,255,0.4);font-size:1.2rem;transition:color 0.3s" onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,0.4)'"><i class="fab fa-tiktok"></i></a>
+            <a href="#" style="color:rgba(255,255,255,0.4);font-size:1.2rem;transition:color 0.3s" onmouseover="this.style.color='#25D366'" onmouseout="this.style.color='rgba(255,255,255,0.4)'"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading">Navegação</div>
+          <div class="footer-links">
+            <a href="index.html">Início</a>
+            <a href="login.html?tab=register">Criar conta</a>
+            <a href="login.html">Entrar</a>
+            <a href="restaurantes.html">Restaurantes</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading">Culinárias</div>
+          <div class="footer-links">
+            <a href="restaurantes.html">Japonesa</a>
+            <a href="restaurantes.html">Chinesa</a>
+            <a href="restaurantes.html">Coreana</a>
+            <a href="restaurantes.html">Fusion Oriental</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Edo Bistrô. Todos os direitos reservados.</span>
+        <div class="footer-bottom-right">
+          <a href="#">Privacidade</a>
+          <a href="#">Termos</a>
+          <a href="#">Contato</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar — Edo Bistrô</title>
+  <meta name="description" content="Faça login ou crie sua conta no Edo Bistrô para acessar os melhores restaurantes orientais.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .password-wrap { position: relative; }
+    .password-toggle {
+      position: absolute;
+      right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--mid-gray);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 4px;
+    }
+    .password-toggle:hover { color: var(--red); }
+    .back-link {
+      position: absolute;
+      top: 20px; left: 24px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.85rem;
+      transition: var(--transition);
+      background: rgba(255,255,255,0.08);
+      padding: 8px 16px;
+      border-radius: 100px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .back-link:hover { color: var(--white); background: rgba(255,255,255,0.15); }
+    .form-checkbox { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .form-checkbox input { width: 16px; height: 16px; accent-color: var(--red); cursor: pointer; }
+    .form-checkbox label { font-size: 0.85rem; color: var(--mid-gray); cursor: pointer; }
+    .demo-hint {
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.8rem;
+      color: var(--mid-gray);
+      text-align: center;
+    }
+    .demo-hint strong { color: var(--gold); }
+  </style>
+</head>
+<body data-page="login">
+
+  <!-- NAVBAR (simplificada) -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-logo">
+        <span class="logo-main">Edo <span>Bistrô</span></span>
+        <span class="logo-sub">江戸ビストロ</span>
+      </a>
+      <div class="navbar-actions" id="navActions">
+        <a href="index.html" class="btn btn-secondary btn-sm">
+          <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- AUTH PAGE -->
+  <main class="auth-page">
+    <div class="auth-wave"></div>
+
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <div class="logo">Edo <span>Bistrô</span></div>
+        <p>江戸ビストロ · Oriental Experience</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin">
+          <i class="fas fa-sign-in-alt"></i> Entrar
+        </button>
+        <button class="auth-tab" id="tabRegister">
+          <i class="fas fa-user-plus"></i> Cadastrar
+        </button>
+      </div>
+
+      <div class="auth-form-wrap">
+
+        <!-- PAINEL LOGIN -->
+        <div class="auth-panel active" id="panelLogin">
+          <div class="demo-hint">
+            💡 Novo por aqui? Clique em <strong>Cadastrar</strong> para criar sua conta gratuita.
+          </div>
+          <form id="loginForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="loginEmail">
+                <i class="fas fa-envelope" style="margin-right:5px;color:var(--red)"></i> E-mail
+              </label>
+              <input
+                type="email"
+                id="loginEmail"
+                class="form-input"
+                placeholder="seu@email.com"
+                required
+                autocomplete="email">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="loginPassword">
+                <i class="fas fa-lock" style="margin-right:5px;color:var(--red)"></i> Senha
+              </label>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="loginPassword"
+                  class="form-input"
+                  placeholder="Sua senha"
+                  required
+                  autocomplete="current-password">
+                <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="form-checkbox">
+              <input type="checkbox" id="rememberMe">
+              <label for="rememberMe">Lembrar minha conta</label>
+            </div>
+            <div id="loginError" class="form-error"></div>
+            <button type="submit" class="btn btn-primary btn-block">
+              <i class="fas fa-sign-in-alt"></i> Entrar na plataforma
+            </button>
+            <div class="auth-separator" style="margin-top:20px">ou</div>
+            <p style="text-align:center;font-size:0.85rem;color:var(--mid-gray);margin-top:16px">
+              Não tem conta?
+              <button type="button" onclick="document.getElementById('tabRegister').click()"
+                style="background:none;border:none;color:var(--red);font-weight:600;cursor:pointer;font-size:inherit">
+                Cadastre-se grátis
+              </button>
+            </p>
+          </form>
+        </div>
+
+        <!-- PAINEL CADASTRO -->
+        <div class="auth-panel" id="panelRegister">
+          <form id="registerForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="regName">
+                <i class="fas fa-user" style="margin-right:5px;color:var(--red)"></i> Nome completo
+              </label>
+              <input
+                type="text"
+                id="regName"
+                class="form-input"
+                placeholder="Seu nome"
+                required
+                autocomplete="name">
+              <div id="regNameError" class="form-error"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regEmail">
+                <i class="fas fa-envelope" style="margin-right:5px;color:var(--red)"></i> E-mail
+              </label>
+              <input
+                type="email"
+                id="regEmail"
+                class="form-input"
+                placeholder="seu@email.com"
+                required
+                autocomplete="email">
+              <div id="regEmailError" class="form-error"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regPassword">
+                <i class="fas fa-lock" style="margin-right:5px;color:var(--red)"></i> Senha
+              </label>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="regPassword"
+                  class="form-input"
+                  placeholder="Mínimo 6 caracteres"
+                  required
+                  autocomplete="new-password">
+                <button type="button" class="password-toggle" onclick="togglePassword('regPassword', this)">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+              <div id="regPasswordError" class="form-error"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regConfirm">
+                <i class="fas fa-lock" style="margin-right:5px;color:var(--red)"></i> Confirmar senha
+              </label>
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="regConfirm"
+                  class="form-input"
+                  placeholder="Repita a senha"
+                  required
+                  autocomplete="new-password">
+                <button type="button" class="password-toggle" onclick="togglePassword('regConfirm', this)">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+              <div id="regConfirmError" class="form-error"></div>
+            </div>
+            <div class="form-checkbox">
+              <input type="checkbox" id="acceptTerms" required>
+              <label for="acceptTerms">Concordo com os <a href="#" style="color:var(--red)">Termos de Uso</a></label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">
+              <i class="fas fa-user-plus"></i> Criar conta gratuita
+            </button>
+            <p style="text-align:center;font-size:0.85rem;color:var(--mid-gray);margin-top:20px">
+              Já tem conta?
+              <button type="button" onclick="document.getElementById('tabLogin').click()"
+                style="background:none;border:none;color:var(--red);font-weight:600;cursor:pointer;font-size:inherit">
+                Fazer login
+              </button>
+            </p>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script>
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    }
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
