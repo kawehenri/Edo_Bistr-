@@ -5,6 +5,36 @@
 
 'use strict';
 
+/* ===== API BACKEND ===== */
+const API_BASE = window.EDO_API_BASE || 'http://127.0.0.1:5000/api';
+
+async function apiRequest(path, options = {}) {
+  const token = localStorage.getItem('edobistro_token');
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(options.headers || {})
+  };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch (e) {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    const message = payload?.message || `Erro HTTP ${response.status}`;
+    throw new Error(message);
+  }
+
+  return payload;
+}
+
 /* ===== BASE DE DADOS: RESTAURANTES ===== */
 const RESTAURANTS = [
   {
@@ -226,10 +256,10 @@ const RESTAURANTS = [
 /* ===== AUTENTICAÇÃO ===== */
 const Auth = {
   KEY: 'edobistro_user',
-  USERS_KEY: 'edobistro_users',
+  TOKEN_KEY: 'edobistro_token',
 
   isLoggedIn() {
-    return !!localStorage.getItem(this.KEY);
+    return !!localStorage.getItem(this.TOKEN_KEY);
   },
 
   getCurrentUser() {
@@ -237,45 +267,68 @@ const Auth = {
     return data ? JSON.parse(data) : null;
   },
 
-  getUsers() {
-    const data = localStorage.getItem(this.USERS_KEY);
-    return data ? JSON.parse(data) : [];
-  },
-
-  saveUsers(users) {
-    localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
-  },
-
-  login(email, password) {
-    const users = this.getUsers();
-    const user = users.find(u => u.email === email.toLowerCase() && u.password === password);
-    if (user) {
-      localStorage.setItem(this.KEY, JSON.stringify({ name: user.name, email: user.email }));
-      return { success: true, user };
+  async restoreSession() {
+    const token = localStorage.getItem(this.TOKEN_KEY);
+    if (!token) return false;
+    try {
+      const res = await apiRequest('/me', { method: 'GET' });
+      const user = res?.data;
+      if (!user) return false;
+      localStorage.setItem(this.KEY, JSON.stringify({
+        name: user.nome,
+        email: user.email,
+        id: user.id
+      }));
+      return true;
+    } catch (e) {
+      this.logout(false);
+      return false;
     }
-    return { success: false, message: 'E-mail ou senha incorretos.' };
   },
 
-  register(name, email, password) {
-    const users = this.getUsers();
-    const exists = users.find(u => u.email === email.toLowerCase());
-    if (exists) return { success: false, message: 'Este e-mail já está cadastrado.' };
-    const newUser = { name, email: email.toLowerCase(), password };
-    users.push(newUser);
-    this.saveUsers(users);
-    localStorage.setItem(this.KEY, JSON.stringify({ name, email: email.toLowerCase() }));
-    return { success: true };
+  async login(email, password) {
+    try {
+      const res = await apiRequest('/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, senha: password })
+      });
+      const data = res?.data;
+      localStorage.setItem(this.TOKEN_KEY, data.access_token);
+      localStorage.setItem(this.KEY, JSON.stringify({
+        name: data.user.nome,
+        email: data.user.email,
+        id: data.user.id
+      }));
+      return { success: true, user: data.user };
+    } catch (e) {
+      return { success: false, message: e.message || 'E-mail ou senha incorretos.' };
+    }
   },
 
-  logout() {
+  async register(name, email, password) {
+    try {
+      await apiRequest('/register', {
+        method: 'POST',
+        body: JSON.stringify({ nome: name, email, senha: password })
+      });
+
+      // Após cadastro, faz login automaticamente para obter JWT.
+      return await this.login(email, password);
+    } catch (e) {
+      return { success: false, message: e.message || 'Erro ao criar conta.' };
+    }
+  },
+
+  logout(redirect = true) {
+    localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.KEY);
-    window.location.href = 'index.html';
+    if (redirect) window.location.href = 'index.html';
   }
 };
 
 /* ===== PROTEÇÃO DE PÁGINAS ===== */
 function requireAuth() {
-  if (!Auth.isLoggedIn()) {
+  if (!Auth.isLoggedIn() || !Auth.getCurrentUser()) {
     window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
     return false;
   }
@@ -477,11 +530,11 @@ function initLoginPage() {
 
   /* Form Login */
   const loginForm = document.getElementById('loginForm');
-  loginForm.addEventListener('submit', (e) => {
+  loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('loginEmail').value;
     const password = document.getElementById('loginPassword').value;
-    const result = Auth.login(email, password);
+    const result = await Auth.login(email, password);
     if (result.success) {
       showToast('Login realizado com sucesso!', 'success');
       const redirect = urlParams.get('redirect') || 'restaurantes.html';
@@ -493,7 +546,7 @@ function initLoginPage() {
 
   /* Form Cadastro */
   const registerForm = document.getElementById('registerForm');
-  registerForm.addEventListener('submit', (e) => {
+  registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('regName').value.trim();
     const email = document.getElementById('regEmail').value.trim();
@@ -506,7 +559,7 @@ function initLoginPage() {
     if (password.length < 6) { showError('regPasswordError', 'Senha deve ter ao menos 6 caracteres.'); return; }
     if (password !== confirmPassword) { showError('regConfirmError', 'As senhas não coincidem.'); return; }
 
-    const result = Auth.register(name, email, password);
+    const result = await Auth.register(name, email, password);
     if (result.success) {
       showToast('Conta criada com sucesso!', 'success');
       setTimeout(() => window.location.href = 'restaurantes.html', 800);
@@ -876,10 +929,12 @@ function initReservationForm(restaurant) {
 /* ===== INICIALIZAÇÃO POR PÁGINA ===== */
 document.addEventListener('DOMContentLoaded', () => {
   const page = document.body.dataset.page;
-  switch (page) {
-    case 'index':       initIndexPage();        break;
-    case 'login':       initLoginPage();        break;
-    case 'restaurantes': initRestaurantesPage(); break;
-    case 'restaurante': initRestaurantePage();  break;
-  }
+  Auth.restoreSession().finally(() => {
+    switch (page) {
+      case 'index':       initIndexPage();         break;
+      case 'login':       initLoginPage();         break;
+      case 'restaurantes': initRestaurantesPage(); break;
+      case 'restaurante': initRestaurantePage();   break;
+    }
+  });
 });
